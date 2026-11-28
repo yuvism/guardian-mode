@@ -11,7 +11,7 @@ This is concept work for a Product Manager take-home (Option A: a missing featur
 
 ## The problem in one paragraph
 
-In "digital arrest" scams, fake police or CBI officers keep a senior on a video call and pressure them into moving their savings. The victim enters their own PIN, so the bank sees a valid payment. India recorded 2,97,727 digital-arrest complaints and ₹4,057.7 crore in losses between 2022 and May 2026. RBI's April 2026 discussion paper proposes the same remedy this prototype builds: a trusted person who approves large transfers, plus a one-hour cooling-off window. Sources are in the brief.
+In "digital arrest" scams, fake police or CBI officers keep a senior on a video call and pressure them into moving their savings. The victim enters their own PIN, so the bank sees a valid payment. India recorded 2,97,727 digital-arrest complaints and ₹4,057.7 crore in losses between 2022 and May 2026. RBI's 23 Nov 2026 draft lets customers name a trusted person who approves bank transfers within one hour, from Jul 2027. It excludes UPI, and Guardian Mode covers UPI with the same model. Sources are in the brief.
 
 ## What the prototype shows
 
@@ -31,10 +31,10 @@ Branches in Scenario 2: Riya approves (needs a "spoke to Papa" checkbox, then Pa
 
 ## The risk engine (deliberately explainable)
 
-Five plain rules (`src/demo/engine.ts`). Two or more = high risk, so the payment waits for a guardian or auto-cancels after 60 minutes.
+Five plain rules (`src/demo/engine.ts`, tested in `engine.test.ts`). Payee and context signals only count from ₹2,000. Two or more signals including a payee, screen-share or DoT signal = high risk, so the payment waits for a guardian or auto-cancels after 60 minutes. One signal = medium (advice; Papa may continue). A big payment to a known payee only sends Riya a quiet note.
 
-1. Person-to-person payment of ₹10,000 or more (RBI's proposed cooling-off line)
-2. First payment to this payee (₹2,000 or more)
+1. Person-to-person payment of ₹10,000 or more (transfers over ₹10k carry ~98.5% of fraud value)
+2. New or recent payee (first paid under 30 days ago)
 3. On a phone or internet call, or one that ended in the last 10 minutes
 4. Screen being shared
 5. Payee number flagged by DoT's Financial Fraud Risk Indicator (medium or high)

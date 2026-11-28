@@ -377,11 +377,11 @@ function Dashboard() {
             </span>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-            <Stat label="payments" value={String(s.stats.payments)} />
-            <Stat label="checks" value={String(s.stats.checks)} />
+            <Stat label="days protected" value={s.protectedOn && s.stats.payments > 0 ? '23' : '0'} />
+            <Stat label={s.stats.checks === 1 ? 'check' : 'checks'} value={String(s.stats.checks)} />
             <Stat label="stopped" value={inr(s.stats.stopped)} highlight={s.stats.stopped > 0} />
           </div>
-          <div className="mt-2 text-center text-[11.5px] text-white/60">This month · counts only, no details</div>
+          <div className="mt-2 text-center text-[11.5px] text-white/60">This month · flagged items only</div>
         </div>
 
         <div className="rounded-2xl bg-white p-3.5 ring-1 ring-zinc-200/70">

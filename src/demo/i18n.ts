@@ -42,7 +42,7 @@ const en = {
   done: 'Done',
   consentFrom: 'Invitation',
   consentTitle: 'Riya wants to be your Guardian',
-  consentLead: 'If a payment looks risky, it will wait until you talk to Riya.',
+  consentLead: 'Riya will give a second opinion on risky payments. They wait until you talk to her.',
   consentCan: 'Riya can',
   consentCannot: 'Riya cannot',
   can1: 'See only payments that look risky',
@@ -168,7 +168,7 @@ const hi: Dict = {
   done: 'ठीक है',
   consentFrom: 'निमंत्रण',
   consentTitle: 'रिया आपकी गार्डियन बनना चाहती हैं',
-  consentLead: 'अगर कोई भुगतान जोखिम भरा लगे, तो वह रिया से बात होने तक रुका रहेगा।',
+  consentLead: 'जोखिम वाले भुगतानों पर रिया दूसरी राय देंगी। भुगतान रिया से बात होने तक रुका रहेगा।', // TODO-review-hi
   consentCan: 'रिया क्या कर सकती हैं',
   consentCannot: 'रिया क्या नहीं कर सकतीं',
   can1: 'सिर्फ़ जोखिम वाले भुगतान देख सकती हैं',
