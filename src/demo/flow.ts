@@ -25,6 +25,7 @@ export type ParentScreen =
   | 'turnOffPending'
   | 'keepOnAsk'
   | 'autoCancelled'
+  | 'bankSteps'
 
 export type GuardianScreen =
   | 'lock'
@@ -69,6 +70,9 @@ export interface DemoState {
   waiting: boolean
   numberBlocked: boolean
   turnOffAt: number | null
+  holdStart: number | null
+  holdBase: number
+  holdSpeed: number
 }
 
 export interface FlowNode {
@@ -148,6 +152,7 @@ const addLog = (s: DemoState, e: Omit<LogEntry, 'id' | 'when'>): LogEntry[] => [
 ]
 
 const stopped = (s: DemoState, detail: string): Partial<DemoState> => ({
+  holdStart: null,
   stats: { ...s.stats, checks: s.stats.checks + 1, stopped: s.stats.stopped + SCAM.amount },
   log: addLog(s, { title: '₹98,000 to R. Sharma (new payee)', detail, tone: 'stopped' }),
   callStart: null,
@@ -328,6 +333,7 @@ export const NODES: Record<string, FlowNode> = {
     guardian: 'lock',
     notif: 'alert',
     focus: 'both',
+    enter: () => ({ holdStart: Date.now(), holdBase: 0, holdSpeed: 1 }),
     link: 'p2g',
     engine: true,
     title: 'The pause comes before the PIN',
@@ -357,7 +363,10 @@ export const NODES: Record<string, FlowNode> = {
     body: 'The countdown matches the 1-hour approval window in RBI’s Nov 2026 draft for bank transfers. If nobody confirms in time, the payment cancels itself.',
     enter: () => ({ waiting: true }),
     next: { label: 'Riya taps the alert', event: 'OPEN_ALERT' },
-    branches: [{ label: 'Fast-forward 60 min (no reply)', event: 'TIMEOUT' }],
+    branches: [
+      { label: 'Fast-forward the countdown ×60 (demo)', event: 'SPEED' },
+      { label: 'Skip to 60 min with no reply', event: 'TIMEOUT' },
+    ],
     on: { OPEN_ALERT: 's2_alert', TIMEOUT: 's2_timeout', CALL_RIYA: 's2_talk', CANCEL: 's2_cancelled' },
   },
   s2_alert: {
@@ -378,7 +387,8 @@ export const NODES: Record<string, FlowNode> = {
     branches: [
       { label: 'Riya blocks it directly', event: 'BLOCK' },
       { label: 'Riya approves instead', event: 'APPROVE' },
-      { label: 'Fast-forward 60 min', event: 'TIMEOUT' },
+      { label: 'Fast-forward the countdown ×60 (demo)', event: 'SPEED' },
+      { label: 'Skip to 60 min with no reply', event: 'TIMEOUT' },
     ],
     on: {
       CALL_PAPA: 's2_ringPapa',
@@ -488,6 +498,7 @@ export const NODES: Record<string, FlowNode> = {
         tone: 'approved',
       }),
       waiting: false,
+      holdStart: null,
     }),
     next: { label: 'Ramesh enters his PIN', event: 'PIN_DONE' },
     on: { PIN_DONE: 's2_paid' },
@@ -562,8 +573,8 @@ export const NODES: Record<string, FlowNode> = {
     parent: 'callCheck',
     guardian: 'lock',
     focus: 'parent',
-    title: 'Three yes-or-no questions',
-    body: 'Each question is a known scam tactic: asking for money or an OTP, demanding secrecy, threatening arrest. No AI and no call recording, just a checklist Ramesh can answer while still on the phone.',
+    title: 'Four yes-or-no questions',
+    body: 'Each question is a known scam tactic: asking for money or an OTP, demanding secrecy, threatening arrest, claiming a relative is in trouble. No AI and no call recording, just a checklist Ramesh can answer while still on the phone.',
     next: { label: 'Answer “Yes”', event: 'ANSWER_YES' },
     on: {},
   },
@@ -576,7 +587,7 @@ export const NODES: Record<string, FlowNode> = {
     focus: 'both',
     link: 'p2g',
     title: 'A verdict, and Riya is told',
-    body: 'Three “yes” answers mean it is very likely a scam. Ramesh is told to hang up, and Riya gets a nudge to call him, even though no payment was attempted.',
+    body: 'Two or more “yes” answers mean it is very likely a scam. Ramesh is told to hang up, and Riya gets a nudge to call him, even though no payment was attempted.',
     next: { label: 'Ramesh hangs up', event: 'HANG_UP' },
     on: { HANG_UP: 's3_done', CALL_RIYA: 's3_done' },
   },
@@ -594,7 +605,7 @@ export const NODES: Record<string, FlowNode> = {
       callWith: null,
       log: addLog(s, {
         title: 'Call check: scam signs found',
-        detail: `${s.answers.filter(Boolean).length} of 3 scam signs · Papa hung up`,
+        detail: `${s.answers.filter(Boolean).length} of 4 scam signs · Papa hung up`,
         tone: 'warn',
       }),
     }),
@@ -657,11 +668,29 @@ export const NODES: Record<string, FlowNode> = {
     },
     next: { label: 'Ramesh taps Accept', event: 'ACCEPT' },
     branches: [{ label: 'Ramesh taps Not now', event: 'NOT_NOW' }],
-    on: { ACCEPT: 's4_done', NOT_NOW: 's4_declined' },
+    on: { ACCEPT: 's4_bank', NOT_NOW: 's4_declined' },
+  },
+  s4_bank: {
+    scenario: 's4',
+    step: 5,
+    parent: 'bankSteps',
+    guardian: 'dashboard',
+    focus: 'parent',
+    title: 'Optional: two steps at Papa’s bank',
+    body: 'Guardian Mode can only hold payments made in this app. Setup also points Ramesh to two bank-side settings (guidance, not new features): his bank’s trusted-person check for bank transfers (from Jul 2027), and a daily UPI limit, which applies across every UPI app.',
+    insight: {
+      tag: 'D',
+      text: 'RBI’s Nov 2026 draft adds a trusted-person check for NEFT, RTGS and IMPS and customer-set channel limits. It leaves UPI out, which is the gap this product fills.',
+      src: SRC.rbiDraft,
+      srcLabel: 'RBI draft directions, Nov 2026',
+    },
+    enter: () => ({ protectedOn: true }),
+    next: { label: 'Ramesh taps Done', event: 'DONE' },
+    on: { DONE: 's4_done' },
   },
   s4_done: {
     scenario: 's4',
-    step: 5,
+    step: 6,
     parent: 'home',
     guardian: 'dashboard',
     focus: 'both',
@@ -674,7 +703,7 @@ export const NODES: Record<string, FlowNode> = {
   },
   s4_declined: {
     scenario: 's4',
-    step: 5,
+    step: 6,
     parent: 'home',
     guardian: 'inviteSent',
     variant: 'declined',
@@ -717,7 +746,7 @@ export const NODES: Record<string, FlowNode> = {
     focus: 'both',
     link: 'p2g',
     title: '24 hours, and Riya is told',
-    body: 'The delay outlasts any single scam call, and Riya can call to ask why. Protection stays fully on until the 24 hours are up.',
+    body: 'The delay outlasts any single scam call, and Riya can call to ask why. Protection stays fully on until the 24 hours are up. Changing your guardian also takes 24 hours.',
     insight: {
       tag: 'D',
       text: 'RBI’s Nov 2026 draft uses the same safeguard for bank transfers: a 24-hour cooling period to set up, change or opt out of a trusted person.',
@@ -763,7 +792,7 @@ export const SCENARIOS: { id: ScenarioId; n: number; title: string; sub: string;
   { id: 's1', n: 1, title: 'Everyday payment', sub: '₹200 at the sabzi stall', start: 's1_start', total: 5 },
   { id: 's2', n: 2, title: 'Digital-arrest scam', sub: 'The hero flow', start: 's2_start', total: 12 },
   { id: 's3', n: 3, title: 'Is this call real?', sub: 'Check before paying', start: 's3_start', total: 4 },
-  { id: 's4', n: 4, title: 'Setup', sub: 'Child invites parent', start: 's4_start', total: 5 },
+  { id: 's4', n: 4, title: 'Setup', sub: 'Child invites parent', start: 's4_start', total: 6 },
   { id: 's5', n: 5, title: 'Turn-off attack', sub: 'The 24-hour safeguard', start: 's5_start', total: 5 },
 ]
 
@@ -794,5 +823,8 @@ export function baseState(scenario: ScenarioId, lang: DemoState['lang']): DemoSt
     waiting: false,
     numberBlocked: false,
     turnOffAt: null,
+    holdStart: null,
+    holdBase: 0,
+    holdSpeed: 1,
   }
 }

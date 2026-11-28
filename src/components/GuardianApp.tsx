@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   BadgeCheck,
@@ -30,7 +30,7 @@ import {
 } from 'lucide-react'
 import { assess, inr, type SignalId } from '../demo/engine'
 import { SCAM, type LogEntry, type NotifKind } from '../demo/flow'
-import { hhmmss, mmss, useDemo, useNow } from '../demo/store'
+import { chime, hhmmss, istDate, istTime, mmss, useDemo, useNow } from '../demo/store'
 import { Avatar, PhoneToast, Screen, SideCtx, StatusBar, Tap, cn } from './ui'
 
 export function GuardianApp() {
@@ -107,18 +107,25 @@ const NOTIF: Record<NotifKind, { title: string; body: string; ev?: string; urgen
   },
   callcheck: {
     title: 'Papa checked a suspicious call',
-    body: '3 of 3 scam signs. He was told to hang up. Call him now.',
+    body: 'Scam signs found. He was told to hang up. Call him now.',
     urgent: true,
   },
 }
 
 function LockScreen() {
-  const { node, s } = useDemo()
+  const { node, s, sound } = useDemo()
   const now = useNow()
-  const d = new Date(now)
   const n = node.notif ? NOTIF[node.notif] : null
+  useEffect(() => {
+    if (n && sound) chime()
+    try {
+      if (n?.urgent) navigator.vibrate?.(180)
+    } catch {
+      /* vibration is optional */
+    }
+  }, [node.notif]) // eslint-disable-line react-hooks/exhaustive-deps
   const yes = s.answers.filter(Boolean).length
-  const body = node.notif === 'callcheck' ? `${yes} of 3 scam signs. He was told to hang up. Call him now.` : n?.body
+  const body = node.notif === 'callcheck' ? `${yes} of 4 scam signs. He was told to hang up. Call him now.` : n?.body
   return (
     <Screen id="lock" className="text-white">
       <div className="absolute inset-0 bg-[linear-gradient(160deg,#0c4a6e_0%,#312e81_45%,#701a75_100%)]" />
@@ -129,10 +136,10 @@ function LockScreen() {
         <div className="flex flex-col items-center pt-4">
           <Lock size={18} className="text-white/80" />
           <div className="mt-2 text-[17px] font-medium text-white/85">
-            {d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {istDate(now)}
           </div>
           <div className="text-[84px] font-semibold leading-none tracking-tight tabular-nums">
-            {d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })}
+            {istTime(now)}
           </div>
         </div>
         <div className="mt-8 space-y-2 px-3">
@@ -141,7 +148,7 @@ function LockScreen() {
               ev={n.ev}
               hintEv={n.ev}
               className={cn(
-                'block w-full animate-fade-up rounded-[22px] p-3.5 text-left backdrop-blur-xl',
+                'block w-full origin-top animate-notif rounded-[22px] p-3.5 text-left shadow-xl shadow-black/20 backdrop-blur-xl',
                 n.urgent ? 'bg-white/90 text-zinc-900' : 'bg-white/80 text-zinc-900',
               )}
             >

@@ -37,7 +37,7 @@ import {
 } from 'lucide-react'
 import { assess, inr, type SignalId } from '../demo/engine'
 import { fmt } from '../demo/i18n'
-import { hhmmss, mmss, speak, useDemo, useHint, useNow } from '../demo/store'
+import { CALL_QUESTIONS, HOLD_MS, hhmmss, holdLeft, mmss, speak, useDemo, useHint, useNow } from '../demo/store'
 import { Avatar, PhoneToast, Screen, StatusBar, Tap, cn } from './ui'
 
 export function ParentApp() {
@@ -67,6 +67,7 @@ export function ParentApp() {
       {screen === 'turnOffPending' && <TurnOffPending />}
       {screen === 'keepOnAsk' && <KeepOnAsk />}
       {screen === 'autoCancelled' && <AutoCancelled />}
+      {screen === 'bankSteps' && <BankSteps />}
       {toastKey && <PhoneToast key={node.title} text={String(t[toastKey])} tone="success" />}
     </div>
   )
@@ -171,7 +172,7 @@ function Home() {
   const { s, t } = useDemo()
   return (
     <Screen id="home" className="bg-[#f5f4fa]">
-      <div className="rounded-b-[30px] bg-gradient-to-br from-[#4c1d95] via-[#5b21b6] to-[#7c3aed] pb-5 text-white">
+      <div className="rounded-b-[30px] bg-gradient-to-br from-[#6D28D9] to-[#7C3AED] pb-5 text-white">
         <StatusBar tone="light" />
         <div className="flex items-center justify-between gap-2 px-5 pt-1">
           <div className="flex min-w-0 items-center gap-3">
@@ -657,7 +658,7 @@ function GuardianCheck() {
           <div className="grid grid-cols-2 gap-2">
             <BigButton ev="WAIT" variant="outline" className="flex-col gap-0.5 px-2 text-[16.5px] leading-tight">
               <span>{t.waitRiya}</span>
-              <span className="text-[13px] font-semibold tabular-nums text-zinc-500">60:00</span>
+              <HoldClock className="text-[13px] font-semibold tabular-nums text-zinc-500" />
             </BigButton>
             <BigButton ev="CANCEL" variant="outline" className="px-2 text-[16.5px] leading-tight text-red-700 ring-red-200">
               {t.cancelPay}
@@ -669,16 +670,26 @@ function GuardianCheck() {
   )
 }
 
+function HoldClock({ className }: { className?: string }) {
+  const { s } = useDemo()
+  const now = useNow(250)
+  const left = holdLeft(s, now)
+  return (
+    <span className={className}>
+      {mmss(left ?? HOLD_MS)}
+      {s.holdSpeed > 1 && <span className="ml-1 rounded bg-violet-100 px-1 text-[11px] font-bold text-violet-800">×60</span>}
+    </span>
+  )
+}
+
 function WaitingCard() {
   const { t } = useDemo()
-  const [start] = useState(() => Date.now())
-  const now = useNow()
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 ring-2 ring-violet-200">
       <Timer size={24} className="shrink-0 text-violet-700" />
       <div className="flex-1">
         <div className="text-[17px] font-bold">
-          {t.waitingTitle} · <span className="tabular-nums">{mmss(60 * 60 * 1000 - (now - start))}</span>
+          {t.waitingTitle} · <HoldClock className="tabular-nums" />
         </div>
         <div className="text-[13.5px] leading-snug text-zinc-600">{t.waitingSub}</div>
       </div>
@@ -702,6 +713,7 @@ function Safe() {
         <h2 className="mt-7 text-[32px] font-extrabold">{t.safeTitle}</h2>
         <p className="mt-2 text-[20px] font-semibold text-emerald-800">{fmt(t.safeSub, { amt: inr(p.amount) })}</p>
         <p className="mt-3 text-[17px] leading-snug text-zinc-600">{node.variant === 'self' ? t.selfCancel : t.blockedBy}</p>
+        <p className="mt-3 text-[15px] font-semibold leading-snug text-emerald-900 underline decoration-emerald-400 underline-offset-2">{t.stopSwitch}</p>
         <div className="mt-6 w-full rounded-2xl bg-white p-4 text-left ring-1 ring-emerald-100">
           <div className="flex items-center justify-between text-[16px]">
             <span className="text-zinc-500">{t.to}</span>
@@ -765,15 +777,28 @@ function Report() {
 
 function Pin() {
   const { t, s, node, send } = useDemo()
-  const [n, setN] = useState(0)
+  const [pin, setPin] = useState('')
+  const [state, setState] = useState<'entry' | 'wrong' | 'ok'>('entry')
   const hinted = useHint('PIN_DONE')
   const p = s.payment!
   useEffect(() => {
-    if (n === 4) {
-      const id = window.setTimeout(() => send('PIN_DONE'), 260)
+    if (pin.length < 6) return
+    if (pin === '000000') {
+      setState('wrong')
+      const id = window.setTimeout(() => {
+        setPin('')
+        setState('entry')
+      }, 900)
       return () => window.clearTimeout(id)
     }
-  }, [n, send])
+    setState('ok')
+    const id = window.setTimeout(() => send('PIN_DONE'), 550)
+    return () => window.clearTimeout(id)
+  }, [pin, send])
+  const press = (k: string) => {
+    if (state !== 'entry') return
+    setPin((v) => (k === '⌫' ? v.slice(0, -1) : v.length < 6 ? v + k : v))
+  }
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫']
   return (
     <Screen id="pin" className="bg-white">
@@ -787,15 +812,27 @@ function Pin() {
           <ShieldCheck size={18} /> {t.pinApproved}
         </div>
       )}
-      <div className="flex flex-col items-center pt-8">
+      <div className="flex flex-col items-center pt-7">
         <div className="text-[15px] text-zinc-500">
-          {t.to} {p.payeeName}
+          {t.to} {p.kind === 'P2M' ? t.vegShop : p.payeeName}
         </div>
         <div className="mt-2 text-[22px] font-bold">{t.pinTitle}</div>
-        <div className="mt-6 flex gap-4">
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className={cn('h-4 w-4 rounded-full transition', i < n ? 'bg-zinc-900' : 'bg-zinc-200')} />
-          ))}
+        <div className={cn('mt-6 flex h-6 items-center gap-3.5', state === 'wrong' && 'animate-shake')} aria-live="polite">
+          {state === 'ok' ? (
+            <span className="grid h-9 w-9 animate-pop place-items-center rounded-full bg-emerald-600 text-white">
+              <Check size={22} strokeWidth={3} />
+            </span>
+          ) : (
+            [0, 1, 2, 3, 4, 5].map((i) => (
+              <span
+                key={i}
+                className={cn('h-4 w-4 rounded-full transition', state === 'wrong' ? 'bg-red-500' : i < pin.length ? 'bg-zinc-900' : 'bg-zinc-200')}
+              />
+            ))
+          )}
+        </div>
+        <div className={cn('mt-3 h-5 text-[15px] font-semibold', state === 'wrong' ? 'text-red-600' : 'text-zinc-400')}>
+          {state === 'wrong' ? t.pinWrong : t.pinDemo}
         </div>
       </div>
       <div className={cn('mx-auto mt-auto grid w-full grid-cols-3 gap-y-1 px-6 pb-10', hinted && 'hint rounded-2xl')}>
@@ -806,8 +843,9 @@ function Pin() {
             <button
               key={i}
               type="button"
-              onClick={() => setN((v) => (k === '⌫' ? Math.max(0, v - 1) : Math.min(4, v + 1)))}
-              className="h-[62px] cursor-pointer rounded-2xl text-[26px] font-semibold hover:bg-zinc-100 active:bg-zinc-200"
+              aria-label={k === '⌫' ? 'Delete' : k}
+              onClick={() => press(k)}
+              className="h-[62px] cursor-pointer rounded-2xl text-[26px] font-semibold transition hover:bg-zinc-100 active:scale-[0.96] active:bg-zinc-200"
             >
               {k}
             </button>
@@ -851,14 +889,14 @@ function Success() {
 
 function CallCheck() {
   const { t, s } = useDemo()
-  const i = Math.min(2, s.answers.length)
+  const i = Math.min(CALL_QUESTIONS - 1, s.answers.length)
   return (
     <Screen id="callCheck" className="bg-white">
       <StatusBar />
       <BackHeader title={t.callReal} />
       <div className="px-5">
         <div className="flex gap-1.5">
-          {[0, 1, 2].map((k) => (
+          {Array.from({ length: CALL_QUESTIONS }, (_, k) => k).map((k) => (
             <span key={k} className={cn('h-2 flex-1 rounded-full', k <= i ? 'bg-red-600' : 'bg-zinc-200')} />
           ))}
         </div>
@@ -893,7 +931,7 @@ function Verdict() {
       <StatusBar tone="light" />
       <div className="flex flex-1 flex-col items-center px-6 pt-12 text-center">
         <span className="grid h-28 w-28 animate-pop place-items-center rounded-full bg-white/15 ring-4 ring-white/20">{cfg.icon}</span>
-        <div className="mt-5 text-[15px] font-bold uppercase tracking-wider text-white/80">{yes} / 3</div>
+        <div className="mt-5 text-[15px] font-bold uppercase tracking-wider text-white/80">{yes} / {CALL_QUESTIONS}</div>
         <h2 className="mt-2 text-[30px] font-extrabold leading-[1.2]">{cfg.text}</h2>
         <div className="mt-6 flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[16px] font-semibold ring-1 ring-white/25">
           <Bell size={17} /> {t.verdictTold}
@@ -1012,6 +1050,7 @@ function TurnOffPending() {
           <div className="text-[34px] font-extrabold tabular-nums">{hhmmss((s.turnOffAt ?? now) - now)}</div>
         </div>
         <p className="mt-5 text-[18px] leading-snug text-zinc-700">{t.turnOffSub}</p>
+        <p className="mt-3 text-[16px] font-semibold text-amber-900">{t.turnOffGuardian}</p>
       </div>
       <div className="px-5 pb-10">
         <BigButton ev="DONE" variant="outline">{t.done}</BigButton>
@@ -1066,6 +1105,43 @@ function AutoCancelled() {
           <Flag size={21} /> {t.report}
         </BigButton>
         <BigButton ev="DONE" variant="outline">{t.done}</BigButton>
+      </div>
+    </Screen>
+  )
+}
+
+function BankSteps() {
+  const { t } = useDemo()
+  const items = [
+    { icon: <Landmark size={22} />, title: t.bank1t, sub: t.bank1s },
+    { icon: <Timer size={22} />, title: t.bank2t, sub: t.bank2s },
+  ]
+  return (
+    <Screen id="bankSteps" className="bg-[#f5f4fa]">
+      <div className="bg-white">
+        <StatusBar />
+      </div>
+      <div className="flex-1 px-5 pt-5">
+        <span className="rounded-full bg-emerald-100 px-3 py-1 text-[14px] font-bold text-emerald-800">{t.toastGuardian}</span>
+        <h2 className="mt-4 text-[24px] font-extrabold leading-[1.2]">{t.bankTitle}</h2>
+        <p className="mt-2 text-[17px] leading-snug text-zinc-600">{t.bankSub}</p>
+        <div className="mt-4 space-y-3">
+          {items.map((it) => (
+            <div key={it.title} className="rounded-2xl bg-white p-4 ring-1 ring-zinc-200">
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">{it.icon}</span>
+                <div>
+                  <div className="text-[18px] font-bold leading-snug">{it.title}</div>
+                  <div className="mt-0.5 text-[15.5px] leading-snug text-zinc-600">{it.sub}</div>
+                  <div className="mt-2 text-[15px] font-bold text-violet-700">{t.bankOpen} →</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="px-5 pb-10">
+        <BigButton ev="DONE">{t.done}</BigButton>
       </div>
     </Screen>
   )

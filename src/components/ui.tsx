@@ -1,6 +1,6 @@
 import { createContext, useContext, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { BatteryFull, Phone, Signal, Wifi } from 'lucide-react'
-import { mmss, useDemo, useHint, useNow } from '../demo/store'
+import { istTime, mmss, useDemo, useHint, useNow } from '../demo/store'
 
 /** Which phone a component is rendered in, so the status bar shows the right call. */
 export const SideCtx = createContext<'parent' | 'guardian'>('parent')
@@ -37,7 +37,7 @@ export function PhoneFrame({ children, active }: { children: ReactNode; active?:
 export function StatusBar({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const { s } = useDemo()
   const now = useNow()
-  const time = new Date(now).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: false })
+  const time = istTime(now)
   const side = useContext(SideCtx)
   const onCall = s.callStart !== null && (side === 'parent' || s.callWith === 'riya')
   return (

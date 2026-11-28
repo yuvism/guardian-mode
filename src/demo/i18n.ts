@@ -57,8 +57,9 @@ const en = {
     'Is the caller asking you to send money or tell an OTP?',
     'Are they telling you to keep this secret from your family?',
     'Are they saying you are under arrest or in legal trouble?',
+    'Are they saying a family member is in trouble?',
   ],
-  qOf: 'Question {n} of 3',
+  qOf: 'Question {n} of 4',
   yes: 'Yes',
   no: 'No',
   verdictScam: 'This is very likely a scam. Hang up now.',
@@ -122,6 +123,18 @@ const en = {
   electricity: 'Electricity bill',
   pension: 'Pension credited',
   today: 'Today',
+  stopSwitch: "Want to freeze all payments for now? Use your bank's Stop Switch.",
+  bankTitle: 'Also turn this on at your bank',
+  bankSub: 'Optional. Guardian Mode protects payments in this app. These two bank settings cover the rest.',
+  bank1t: "Your bank's trusted-person check",
+  bank1s: 'Add Riya for NEFT, RTGS and IMPS transfers. Banks offer this from July 2027.',
+  bank2t: 'A daily UPI limit at your bank',
+  bank2s: "It applies in every UPI app, so another app can't get around it.",
+  bankOpen: 'Show me how',
+  turnOffGuardian: 'Changing your guardian also takes 24 hours.',
+  pinWrong: 'Wrong PIN. Try again.',
+  pinDemo: 'Demo: any 6 digits work. 000000 shows a wrong PIN.',
+  autoCancelIn: 'Cancels by itself in',
   yesterday: 'Yesterday',
 }
 
@@ -183,8 +196,9 @@ const hi: Dict = {
     'क्या कॉल करने वाला पैसे भेजने या OTP बताने को कह रहा है?',
     'क्या वे कह रहे हैं कि यह बात परिवार से छुपाकर रखें?',
     'क्या वे कह रहे हैं कि आप गिरफ़्तार हैं या कानूनी मुसीबत में हैं?',
+    'क्या वे कह रहे हैं कि परिवार का कोई सदस्य मुसीबत में है?', // TODO-review-hi
   ],
-  qOf: 'सवाल {n} / 3',
+  qOf: 'सवाल {n} / 4',
   yes: 'हाँ',
   no: 'नहीं',
   verdictScam: 'यह लगभग पक्का धोखा है। अभी कॉल काट दें।',
@@ -248,6 +262,18 @@ const hi: Dict = {
   electricity: 'बिजली का बिल',
   pension: 'पेंशन जमा हुई',
   today: 'आज',
+  stopSwitch: 'सभी भुगतान अभी रोकना चाहते हैं? अपने बैंक का स्टॉप स्विच इस्तेमाल करें।', // TODO-review-hi
+  bankTitle: 'इसे अपने बैंक में भी चालू करें', // TODO-review-hi
+  bankSub: 'ज़रूरी नहीं। गार्डियन मोड इस ऐप के भुगतान बचाता है। ये दो बैंक सेटिंग बाकी को बचाती हैं।', // TODO-review-hi
+  bank1t: 'बैंक का भरोसेमंद व्यक्ति वाला चेक', // TODO-review-hi
+  bank1s: 'NEFT, RTGS और IMPS के लिए रिया को जोड़ें। बैंक यह जुलाई 2027 से देंगे।', // TODO-review-hi
+  bank2t: 'बैंक में रोज़ की UPI सीमा', // TODO-review-hi
+  bank2s: 'यह हर UPI ऐप पर लागू होती है, इसलिए दूसरे ऐप से भी नहीं बचा जा सकता।', // TODO-review-hi
+  bankOpen: 'कैसे करें, दिखाएँ', // TODO-review-hi
+  turnOffGuardian: 'गार्डियन बदलने में भी 24 घंटे लगते हैं।', // TODO-review-hi
+  pinWrong: 'गलत PIN। फिर से डालें।', // TODO-review-hi
+  pinDemo: 'डेमो: कोई भी 6 अंक चलेंगे। 000000 गलत PIN दिखाता है।', // TODO-review-hi
+  autoCancelIn: 'अपने-आप रद्द होगा', // TODO-review-hi
   yesterday: 'कल',
 }
 
