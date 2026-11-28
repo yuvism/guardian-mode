@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, Grid3x3, Maximize, NotebookText } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, Grid3x3, Maximize, NotebookText } from 'lucide-react'
 import qrSvg from '../assets/qr.svg?raw'
 import { GuardianApp } from '../components/GuardianApp'
 import { ParentApp } from '../components/ParentApp'
@@ -503,6 +503,12 @@ export function Deck() {
             <DeckBtn onClick={() => document.getElementById('deck-stage')?.requestFullscreen?.()} label="Fullscreen (F)">
               <Maximize size={16} />
             </DeckBtn>
+            <a
+              href="Guardian-Mode-Deck.pdf"
+              className="ml-1 flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[12.5px] font-semibold text-zinc-900 hover:bg-violet-50"
+            >
+              <Download size={14} /> PDF
+            </a>
           </div>
         </div>
 
