@@ -183,7 +183,7 @@ function ScenarioButtons({ onPick }: { onPick?: () => void }) {
             }}
             aria-pressed={active}
             className={cn(
-              'group flex min-w-[178px] shrink-0 cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition active:scale-[0.98]',
+              'group flex min-w-[150px] shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition active:scale-[0.98]',
               active
                 ? 'border-violet-400/50 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 shadow-lg shadow-violet-900/30'
                 : 'border-white/[0.08] bg-white/[0.03] hover:border-white/15 hover:bg-white/[0.06]',
@@ -279,7 +279,6 @@ function DemoView() {
           <div className="no-scrollbar flex items-stretch gap-2 overflow-x-auto pb-1">
             <ScenarioButtons />
             <div className="ml-auto flex shrink-0 items-center gap-2">
-              <ZoomToggle zoom={zoom} setZoom={setZoom} />
               <button
                 type="button"
                 onClick={playDemo}
@@ -288,7 +287,7 @@ function DemoView() {
                   autoplay ? 'bg-white text-zinc-900' : 'border border-white/[0.08] text-zinc-200 hover:bg-white/[0.06]',
                 )}
               >
-                {autoplay ? <Pause size={14} /> : <Play size={14} />} {autoplay ? 'Stop demo' : 'Play 90-sec demo'}
+                {autoplay ? <Pause size={14} /> : <Play size={14} />} {autoplay ? 'Stop demo' : '90-sec demo'}
               </button>
               <button
                 type="button"
@@ -305,6 +304,11 @@ function DemoView() {
       <main className={cn('relative flex flex-1 flex-col gap-5 px-4 pb-3 lg:min-h-0 lg:flex-row lg:px-6', narrow && 'pb-24 pt-4')}>
         <section className="relative h-auto min-[900px]:h-[86vh] lg:h-auto lg:min-h-0 lg:flex-1">
           <Stage zoom={zoom} />
+          {!narrow && (
+            <div className="absolute right-0 top-0 z-20">
+              <ZoomToggle zoom={zoom} setZoom={setZoom} />
+            </div>
+          )}
           {autoplay && (
             <div className="pointer-events-none absolute inset-x-0 bottom-2 z-30 flex justify-center px-4">
               <div key={node.title} className="animate-fade-up rounded-2xl bg-black/80 px-5 py-3 text-center shadow-2xl ring-1 ring-white/10 backdrop-blur">

@@ -119,7 +119,8 @@ function LockScreen() {
   useEffect(() => {
     if (n && sound) chime()
     try {
-      if (n?.urgent) navigator.vibrate?.(180)
+      // Browsers block vibration until the viewer has tapped the page, so only try after a real gesture.
+      if (n?.urgent && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(180)
     } catch {
       /* vibration is optional */
     }

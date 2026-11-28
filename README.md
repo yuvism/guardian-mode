@@ -27,7 +27,14 @@ Two phones side by side: **Papa** (Ramesh, 68, Kanpur, the protected user) and *
 
 Branches in Scenario 2: Riya approves (needs a "spoke to Papa" checkbox, then Papa's own PIN), nobody replies (auto-cancels at 60 min), or Papa cancels it himself.
 
-**Controls:** click inside either phone, use the **Next step** button, or press **→**. Add `&lang=hi` to any link to see the parent's screens in Hindi. The **Listen** button on the Guardian Check reads the warning aloud using the browser's speech engine.
+**Around the prototype** (presentation tools, not product features):
+- **Product brief** (`#brief`): the 2-page write-up, also as a [PDF](public/Guardian-Mode-Brief.pdf), with a QR code to this site.
+- **Deck** (`?tab=deck&slide=1`): 10 slides for the interview round. ←/→ to move, G for the grid, N for speaker notes, F for fullscreen. [PDF](public/Guardian-Mode-Deck.pdf).
+- **Sandbox** (`#sandbox`): try the risk engine with sliders and toggles. Its presets are the same 10 cases the unit tests check.
+- **PM dashboard** (`#dashboard`): how the pilot would be measured, using clearly labelled illustrative data.
+- **90-sec demo** button: autoplays scenarios 1 → 2 → 3 with captions, ready to screen-record.
+
+**Controls:** click inside either phone, use the **Next step** button, or press **→** / **←**. Press **?** for every shortcut (1–5 scenarios, R reset, P/B/D/S/M tabs). Add `&lang=hi` to any link to see the parent's screens in Hindi. The **Listen** button on the Guardian Check reads the warning aloud using the browser's speech engine.
 
 ## The risk engine (deliberately explainable)
 
@@ -48,6 +55,9 @@ npm install
 npm run dev            # http://localhost:5173/guardian-mode/
 npm run build          # GitHub Pages build in dist/
 npm run build:single   # one self-contained HTML file in dist-single/
+npm test               # 10 risk-engine cases (Vitest)
+npm run build:brief-pdf  # 2-page brief PDF (needs Chrome)
+npm run build:deck-pdf   # 10-slide deck PDF (needs Chrome)
 ```
 
 Stack: Vite, React 19, TypeScript, Tailwind CSS v4 and lucide icons. All state is simulated in memory. Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.

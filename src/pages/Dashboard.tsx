@@ -109,7 +109,7 @@ function Legend({ items }: { items: [string, string][] }) {
 /* North star: stacked bars (confirmed + likely), one y-axis in ₹ lakh. */
 function NorthStarChart() {
   const [hover, setHover] = useState<number | null>(null)
-  const W = 520, H = 210, L = 40, B = 26, T = 10
+  const W = 520, H = 220, L = 40, B = 26, T = 22
   const max = 14
   const bw = 40
   const step = (W - L - 10) / MONTHS.length
@@ -126,7 +126,7 @@ function NorthStarChart() {
             </text>
           </g>
         ))}
-        <text x={4} y={T + 4} fontSize={10.5} fill={MUTED}>₹ lakh</text>
+        <text x={4} y={11} fontSize={10.5} fill={MUTED}>₹ lakh</text>
         {MONTHS.map((m, i) => {
           const x = L + i * step + (step - bw) / 2
           const c = CONFIRMED[i], l = LIKELY[i]
@@ -226,11 +226,11 @@ function Funnel() {
       <ul className="space-y-2">
         {FUNNEL.map(([stage, label, n], i) => (
           <li key={stage} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className="relative">
-            <div className="flex items-baseline justify-between text-[12.5px]">
-              <span className="text-[var(--ink)]">
+            <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
+              <span className="min-w-0 text-[var(--ink)]">
                 <b>{stage}</b> · {label}
               </span>
-              <span className="tnum font-semibold text-[var(--ink)]">
+              <span className="tnum ml-3 shrink-0 font-semibold text-[var(--ink)]">
                 {n.toLocaleString('en-IN')}
                 {i > 0 && <span className="ml-1.5 font-normal text-[var(--ink-muted)]">{Math.round((n / FUNNEL[i - 1][2]) * 100)}% of previous</span>}
               </span>
@@ -248,7 +248,7 @@ function Funnel() {
 
 function ResponseChart() {
   const [hover, setHover] = useState<number | null>(null)
-  const W = 520, H = 200, L = 36, B = 24, T = 10, R = 44
+  const W = 520, H = 210, L = 36, B = 24, T = 22, R = 44
   const max = 60
   const x = (i: number) => L + (i * (W - L - R)) / (HOURS.length - 1)
   const y = (v: number) => T + (H - T - B) * (1 - v / max)
@@ -276,7 +276,7 @@ function ResponseChart() {
             </text>
           </g>
         ))}
-        <text x={4} y={T + 4} fontSize={10.5} fill={MUTED}>min</text>
+        <text x={4} y={11} fontSize={10.5} fill={MUTED}>minutes</text>
         <line x1={L} x2={W - R} y1={y(15)} y2={y(15)} stroke={MUTED} strokeDasharray="4 4" />
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#c7c7d1" />}
         <path d={line(P90)} fill="none" stroke="var(--series-2)" strokeWidth={2} strokeLinejoin="round" />
@@ -346,7 +346,7 @@ export function Dashboard() {
             <ResponseChart />
           </Tile>
           <Tile
-            title="AARRR funnel for parent–child pairs"
+            title="AARRR funnel (pairs)"
             how="Acquisition: invites sent. Activation: parent consents. Retention: pair active at 90 days (guardian reachable in the last 30 days). Referral: a 2nd guardian added. Revenue: Guardian Plus at a 3% base conversion."
           >
             <Funnel />

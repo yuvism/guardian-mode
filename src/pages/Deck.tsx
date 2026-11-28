@@ -423,7 +423,7 @@ export function Deck() {
   const [grid, setGrid] = useState(false)
   const [notes, setNotes] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState(0.6)
+  const [scale, setScale] = useState(() => Math.min(0.6, (window.innerWidth - 48) / SW))
 
   const goTo = useCallback((k: number) => {
     const n = Math.max(0, Math.min(SLIDES.length - 1, k))
