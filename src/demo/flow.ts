@@ -100,7 +100,7 @@ export const SABZI: Payment = {
   amount: 200,
   kind: 'P2M',
   merchantVerified: true,
-  isNewPayee: false,
+  payeeHistory: 'ESTABLISHED',
   onActiveCall: false,
   minutesSinceCall: null,
   screenShared: false,
@@ -115,7 +115,7 @@ export const SCAM: Payment = {
   amount: 98_000,
   kind: 'P2P',
   merchantVerified: false,
-  isNewPayee: true,
+  payeeHistory: 'NEW',
   onActiveCall: true,
   minutesSinceCall: 0,
   screenShared: false,
@@ -125,9 +125,8 @@ export const SCAM: Payment = {
 }
 
 const SRC = {
-  rbi: 'https://rbi.org.in/Scripts/PublicationsView.aspx?id=23810',
-  medianama:
-    'https://www.medianama.com/2026/04/223-safeguard-elderly-rbi-suggests-trusted-person-approval-high-value-digital-payments/',
+  rbi: 'https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64026',
+  rbiDraft: 'https://www.rbi.org.in/scripts/Bs_viewcontent.aspx?Id=5221',
   bt: 'https://www.businesstoday.in/technology/news/story/rbi-suggests-cooling-off-period-for-upi-bank-transfers-what-it-means-for-you-525178-2026-04-10',
   newsbytes:
     'https://www.newsbytesapp.com/news/science/india-s-digital-arrest-scam-causes-4-000cr-losses-in-3-years/story',
@@ -335,9 +334,9 @@ export const NODES: Record<string, FlowNode> = {
     body: 'Ramesh sees calm reasons (try हिं for Hindi), a fact that breaks the scam’s story, and three choices. At the same moment Riya gets an alert. No money has moved, because the UPI request hasn’t been created yet.',
     insight: {
       tag: 'D',
-      text: 'RBI’s April 2026 discussion paper proposes this same pattern: trusted-person approval for customers aged 70+ on transfers above ₹50,000, and a 1-hour lag above ₹10,000. It is not final yet.',
+      text: 'RBI’s 23 Nov 2026 draft lets any account holder name a trusted person who approves NEFT, RTGS and IMPS transfers within one hour, from Jul 2027. It excludes UPI. Guardian Mode covers UPI with the same model.',
       src: SRC.rbi,
-      srcLabel: 'RBI discussion paper',
+      srcLabel: 'RBI press release, 23 Nov 2026',
     },
     next: { label: 'Riya taps the alert', event: 'OPEN_ALERT' },
     branches: [
@@ -355,7 +354,7 @@ export const NODES: Record<string, FlowNode> = {
     focus: 'both',
     engine: true,
     title: 'Waiting is the safe default',
-    body: 'The countdown mirrors RBI’s proposed one-hour “golden hour”. If nobody confirms in time, the payment cancels itself.',
+    body: 'The countdown matches the 1-hour approval window in RBI’s Nov 2026 draft for bank transfers. If nobody confirms in time, the payment cancels itself.',
     enter: () => ({ waiting: true }),
     next: { label: 'Riya taps the alert', event: 'OPEN_ALERT' },
     branches: [{ label: 'Fast-forward 60 min (no reply)', event: 'TIMEOUT' }],
@@ -518,7 +517,7 @@ export const NODES: Record<string, FlowNode> = {
     notif: 'missed',
     focus: 'both',
     title: 'No reply in 60 minutes, so it was cancelled',
-    body: 'If Riya is stuck in a meeting, the safe default wins. Ramesh can try again after speaking to a second guardian (Guardian Plus allows up to three).',
+    body: 'If Riya is stuck in a meeting, the safe default wins. Ramesh can try again after speaking to a second guardian (up to three guardians, all free, because backup is a safety feature).',
     enter: (s: DemoState) => stopped(s, 'Auto-cancelled after 60 min with no reply'),
     next: { label: 'Replay the scam scenario', event: 'GOTO_s2' },
     on: { REPORT: 's2_report' },
@@ -637,7 +636,7 @@ export const NODES: Record<string, FlowNode> = {
     guardian: 'rules',
     focus: 'guardian',
     title: 'Good defaults, few settings',
-    body: 'Four rules, all on by default: ₹10,000+ to a person, first payment to someone new, payments during a call or screen-share, and DoT-flagged numbers. Verified merchants and bills are never paused.',
+    body: 'Five signals, all on by default: ₹10,000+ to a person, a new or recent payee, a call in progress, screen sharing, and DoT-flagged numbers. The context signals only count from ₹2,000. Verified merchants and bills are never paused.',
     next: { label: 'Riya taps Send invite', event: 'SEND_INVITE' },
     on: { SEND_INVITE: 's4_sent' },
   },
@@ -721,9 +720,9 @@ export const NODES: Record<string, FlowNode> = {
     body: 'The delay outlasts any single scam call, and Riya can call to ask why. Protection stays fully on until the 24 hours are up.',
     insight: {
       tag: 'D',
-      text: 'RBI’s draft proposes the same safeguard: a change to the designated trusted person takes effect only after 24 hours.',
-      src: SRC.medianama,
-      srcLabel: 'MediaNama on RBI draft',
+      text: 'RBI’s Nov 2026 draft uses the same safeguard for bank transfers: a 24-hour cooling period to set up, change or opt out of a trusted person.',
+      src: SRC.rbiDraft,
+      srcLabel: 'RBI draft directions, Nov 2026',
     },
     enter: (s: DemoState) => ({ turnOffAt: s.turnOffAt ?? Date.now() + 24 * 3600 * 1000 }),
     next: { label: 'Riya taps “Ask Papa to keep it on”', event: 'KEEP_ON' },

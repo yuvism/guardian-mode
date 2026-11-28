@@ -397,9 +397,9 @@ function Dashboard() {
         </div>
 
         <div className="rounded-2xl bg-white p-3.5 ring-1 ring-zinc-200/70">
-          <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-zinc-500">Rules (4 on)</div>
+          <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-zinc-500">Signals (5 on)</div>
           <div className="flex flex-wrap gap-1.5">
-            {['₹10,000+ to a person', 'New payee ₹2,000+', 'During a call / screen-share', 'DoT-flagged numbers'].map((r) => (
+            {['₹10,000+ to a person', 'New payee ₹2,000+', 'During a call', 'Screen shared', 'DoT-flagged number'].map((r) => (
               <span key={r} className="rounded-full bg-violet-50 px-2.5 py-1 text-[12.5px] font-semibold text-violet-800 ring-1 ring-violet-100">
                 {r}
               </span>
@@ -550,12 +550,13 @@ function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
 }
 
 function Rules() {
-  const [rules, setRules] = useState([true, true, true, true])
+  const [rules, setRules] = useState([true, true, true, true, true])
   const [threshold, setThreshold] = useState(10000)
   const list = [
-    { t: 'Payments to a person above', sub: 'Matches RBI’s proposed ₹10,000 cooling-off line', icon: <TrendingUp size={17} /> },
-    { t: 'First payment to someone new', sub: '₹2,000 or more', icon: <UserPlus size={17} /> },
-    { t: 'Payments during a call or screen-share', sub: 'Phone and internet calls', icon: <PhoneCall size={17} /> },
+    { t: 'Payments to a person above', sub: 'Transfers over ₹10k carry ~98.5% of fraud value (RBI)', icon: <TrendingUp size={17} /> },
+    { t: 'New or recent payee', sub: '₹2,000 or more · paid for under 30 days', icon: <UserPlus size={17} /> },
+    { t: 'Payment during a call', sub: 'Phone and internet calls · ₹2,000 or more', icon: <PhoneCall size={17} /> },
+    { t: 'Screen being shared', sub: '₹2,000 or more', icon: <MonitorUp size={17} /> },
     { t: 'Numbers flagged by DoT', sub: 'Medium and high risk', icon: <Flag size={17} /> },
   ]
   return (

@@ -21,6 +21,7 @@ const en = {
   r_amount: '{amt} is about {x}× your usual payment',
   r_fri: 'This number was reported for fraud',
   r_screen: 'Your screen is being shared',
+  r_otherApp: "They may tell you to use another app. Don't.",
   factTitle: 'Remember',
   fact: "Police, CBI or RBI never ask for money on a phone or video call. There is no such thing as a 'digital arrest'.",
   callRiya: 'Call Riya',
@@ -146,6 +147,7 @@ const hi: Dict = {
   r_amount: '{amt} आपके आम भुगतान से लगभग {x} गुना है',
   r_fri: 'इस नंबर की धोखाधड़ी की शिकायत दर्ज है',
   r_screen: 'आपकी स्क्रीन शेयर हो रही है',
+  r_otherApp: 'वे आपसे दूसरा ऐप इस्तेमाल करने को कह सकते हैं। ऐसा न करें।', // TODO-review-hi
   factTitle: 'याद रखें',
   fact: "पुलिस, CBI या RBI कभी फ़ोन या वीडियो कॉल पर पैसे नहीं माँगते। 'डिजिटल अरेस्ट' जैसा कुछ नहीं होता।",
   callRiya: 'रिया को कॉल करें',

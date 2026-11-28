@@ -24,6 +24,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
+  Smartphone,
   Store,
   Timer,
   TrendingUp,
@@ -608,7 +609,7 @@ function GuardianCheck() {
             <h3 className="text-[15px] font-bold uppercase tracking-wide text-amber-800">{t.reasonsTitle}</h3>
             <button
               type="button"
-              onClick={() => speak([t.checkTitle, ...reasons.map((r) => r.text), t.fact].join('. '), s.lang)}
+              onClick={() => speak([t.checkTitle, ...reasons.map((r) => r.text), t.r_otherApp, t.fact].join('. '), s.lang)}
               className="flex cursor-pointer items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[14px] font-bold text-amber-900"
             >
               <Volume2 size={15} /> {t.listen}
@@ -623,6 +624,12 @@ function GuardianCheck() {
                 <span className="text-[17px] font-semibold leading-snug text-zinc-900">{r.text}</span>
               </li>
             ))}
+            <li className="flex animate-fade-up items-center gap-3 border-t border-amber-100 pt-2" style={{ animationDelay: `${reasons.length * 0.12}s` }}>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-100 text-red-700">
+                <Smartphone size={20} />
+              </span>
+              <span className="text-[17px] font-bold leading-snug text-red-800">{t.r_otherApp}</span>
+            </li>
           </ul>
         </div>
 
